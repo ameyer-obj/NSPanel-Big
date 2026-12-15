@@ -32,12 +32,11 @@ Install the panel as described in the [NSPanel Easy documentation](docs/README.m
      home_page_tiles: "true"
      ref_url: https://github.com/ameyer-obj/NSPanel-Big
      ref_name: main
+     nextion_update_base_url: "https://raw.githubusercontent.com/ameyer-obj/NSPanel-Big/main/hmi"
    ```
 
-2. **Display:** the page needs a TFT file built from this repository (`hmi/src/nspanel_portrait`).
-   The `hmi/nspanel_portrait.tft` file here is still the one from NSPanel Easy, without the page.
-   Build yours as described in the [instructions for developers](hmi/dev/instructions_for_developers.md#source-and-build),
-   host it where the panel can reach it (for example the `www` folder of Home Assistant), and set `nextion_update_url` to its address.
+2. **Display:** the page is in the `hmi/nspanel_portrait.tft` file of this repository, which the `nextion_update_base_url` substitution
+   above points to. After installing the firmware, press **Update TFT display** on the panel's device page in Home Assistant.
 3. **Blueprint:** import `nspanel_easy_blueprint.yaml` from this repository, as it sends the temperatures of the climate entity to the panel.
 
 ## Limitations
