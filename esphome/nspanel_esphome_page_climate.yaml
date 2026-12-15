@@ -114,6 +114,15 @@ script:
   - id: !extend event_from_display  # Defined by hw_display
     then:
       - lambda: |-
+          // The middle of the temperature bar of the tiles home page opens the main climate,
+          // as the indoor temperature does on home - CSV Format: home,tiles_temp,open
+          if (params_count == 3 and params[0] == "home" and params[1] == "tiles_temp" and params[2] == "open") {
+            if (!id(is_climate)) return;
+            detailed_entity->publish_state(id(is_embedded_thermostat) ? "${CLIMATE_EMBEDDED_SENTINEL}" : "");
+            update_flag_climate_embedded->execute();
+            goto_page->execute(get_page_id("climate"));
+            return;
+          }  // if (home,tiles_temp,open)
           if (params[0] == "climate") {
               // CSV Format: climate,key,<value>
               // params[0]=page, params[1]=key, params[2]=value

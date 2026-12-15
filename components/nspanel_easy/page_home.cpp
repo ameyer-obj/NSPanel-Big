@@ -6,6 +6,7 @@
 
 #include <cctype>
 #include <cinttypes>
+#include <cmath>  // For NAN, std::isnan and std::round
 
 #include "esphome/components/nextion/nextion.h"
 #include "esphome/core/helpers.h"
@@ -815,6 +816,145 @@ bool home_value_redraw(uint8_t idx) {
   return true;
 }
 
+// ---------------------------------------------------------------------------
+// Temperature bar of the tiles home page (home_tiles)
+//
+// Drawn from five bindings of the main climate entity, one per attribute: the
+// current temperature ("tiles_temp"), the target ("tiles_target"), and the step
+// and limits of the target ("tiles_step", "tiles_min", "tiles_max").
+// The panel owns the target while it is being changed: each touch moves it one
+// step and shows it right away, the YAML sends it once the touches stop, and the
+// target reported by Home Assistant is followed again a few seconds later.
+// A climate without a single target (off on some devices, or a low and a high
+// target) shows no value and ignores the touches; the climate page handles those.
+// ---------------------------------------------------------------------------
+
+static constexpr const char *HOME_TILES_TARGET = "home_tiles.target";      ///< Target temperature (16 chars max)
+static constexpr const char *HOME_TILES_TEMP_NOW = "home_tiles.temp_now";  ///< Current temperature (16 chars max)
+static constexpr const char *HOME_TILES_NO_VALUE = "--";                   ///< Shown for a temperature without value
+static constexpr size_t HOME_TILES_ROLE_OFFSET = 6;                        ///< Length of "tiles_" in a component name
+
+/// @brief Step of the target until the climate reports its own.
+#if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+static constexpr float HOME_TILES_STEP_DEFAULT = 1.0f;
+#else   // Celsius
+static constexpr float HOME_TILES_STEP_DEFAULT = 0.5f;
+#endif  // NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+
+static char home_tiles_entity[SUB_ENTITY_LEN] = {};        ///< Climate entity the bar controls
+static float home_tiles_reported = NAN;                    ///< Target reported by Home Assistant
+static float home_tiles_target = NAN;                      ///< Target shown: the reported one, or the one being set
+static float home_tiles_step = NAN;                        ///< Step of the target, NAN when not reported
+static float home_tiles_min = NAN;                         ///< Lowest target, NAN when not reported
+static float home_tiles_max = NAN;                         ///< Highest target, NAN when not reported
+static bool home_tiles_pending = false;                    ///< The target was changed here and is not settled yet
+static char home_tiles_target_text[TEMP_TEXT_LEN] = {};    ///< Last text sent to the target component
+static char home_tiles_temp_now_text[TEMP_TEXT_LEN] = {};  ///< Last text sent to the current temperature component
+
+/**
+ * @brief Writes a temperature of the tiles home page, when its text changed.
+ *
+ * @param component Scoped name of the Nextion component.
+ * @param shadow Last text sent to the component, updated here.
+ * @param value Temperature, or NAN when there is none.
+ */
+static void home_tiles_paint(const char *component, char *shadow, float value) {
+  char text[TEMP_TEXT_LEN];
+  if (std::isnan(value)) {
+    strncpy(text, HOME_TILES_NO_VALUE, sizeof(text) - 1);
+    text[sizeof(text) - 1] = '\0';
+  } else {
+    format_temperature(value, text, sizeof(text));
+  }  // if (std::isnan(value))
+  if (strcmp(shadow, text) == 0) {
+    return;  // Nothing changed; avoid a redundant Nextion write
+  }
+  strncpy(shadow, text, TEMP_TEXT_LEN - 1);
+  shadow[TEMP_TEXT_LEN - 1] = '\0';
+  if (nextion_display != nullptr) {
+    nextion_display->set_component_text(component, shadow);
+  }  // if (nextion_display != nullptr)
+}
+
+/**
+ * @brief Render a subscription binding onto the temperature bar of the tiles home page.
+ *
+ * @param binding The binding being rendered; its component is "tiles_" followed by the role.
+ * @param state Value of the bound attribute of the climate entity.
+ */
+static void home_tiles_render(const SubBinding &binding, const char *state) {
+  // A stale value cannot be trusted, so it is handled like a missing one
+  const optional<float> parsed = api_stale ? optional<float>{} : parse_number<float>(state);
+  const float value = parsed.has_value() ? *parsed : NAN;
+  const char *role = binding.component + HOME_TILES_ROLE_OFFSET;
+  if (strcmp(role, "temp") == 0) {
+    home_tiles_paint(HOME_TILES_TEMP_NOW, home_tiles_temp_now_text, value);
+    return;
+  }
+  if (strcmp(role, "target") == 0) {
+    strncpy(home_tiles_entity, binding.entity, sizeof(home_tiles_entity) - 1);
+    home_tiles_entity[sizeof(home_tiles_entity) - 1] = '\0';
+    home_tiles_reported = value;
+    if (!home_tiles_pending) {
+      home_tiles_target = value;
+      home_tiles_paint(HOME_TILES_TARGET, home_tiles_target_text, value);
+    }  // if (!home_tiles_pending)
+    return;
+  }
+  if (strcmp(role, "step") == 0) {
+    home_tiles_step = (value > 0.0f) ? value : NAN;
+    return;
+  }
+  if (strcmp(role, "min") == 0) {
+    home_tiles_min = value;
+    return;
+  }
+  if (strcmp(role, "max") == 0) {
+    home_tiles_max = value;
+    return;
+  }
+  ESP_LOGW(TAG, "'%s' is not a component of the tiles home page", binding.component);
+}
+
+bool home_tiles_target_step(int8_t direction) {
+  if (std::isnan(home_tiles_target) || home_tiles_entity[0] == '\0') {
+    return false;  // No single target to change
+  }
+  const float step = std::isnan(home_tiles_step) ? HOME_TILES_STEP_DEFAULT : home_tiles_step;
+  // Rounded to a multiple of the step, so a target set elsewhere between two steps lands on one
+  float target = std::round((home_tiles_target + static_cast<float>(direction) * step) / step) * step;
+  if (!std::isnan(home_tiles_max) && target > home_tiles_max) {
+    target = home_tiles_max;
+  }
+  if (!std::isnan(home_tiles_min) && target < home_tiles_min) {
+    target = home_tiles_min;
+  }
+  if (target == home_tiles_target && !home_tiles_pending) {
+    return false;  // Already at the limit, nothing to send
+  }
+  home_tiles_target = target;
+  home_tiles_pending = true;
+  home_tiles_paint(HOME_TILES_TARGET, home_tiles_target_text, target);
+  return true;
+}
+
+bool home_tiles_target_take(std::string &entity, std::string &value) {
+  if (!home_tiles_pending || std::isnan(home_tiles_target) || home_tiles_entity[0] == '\0') {
+    return false;
+  }
+  char buffer[TEMP_TEXT_LEN];
+  snprintf(buffer, sizeof(buffer), "%.1f", home_tiles_target);
+  entity = home_tiles_entity;
+  value = buffer;
+  return true;
+}
+
+void home_tiles_target_settle() {
+  home_tiles_pending = false;
+  home_tiles_target = home_tiles_reported;
+  home_tiles_paint(HOME_TILES_TARGET, home_tiles_target_text, home_tiles_target);
+}
+
 void home_sub_render(const SubBinding &binding, const SubRuntime &rt, const char *state, bool visible) {
   if (nextion_display == nullptr) {
     return;  // Boot has not handed the display over yet
@@ -843,6 +983,10 @@ void home_sub_render(const SubBinding &binding, const SubRuntime &rt, const char
   }
   if (strcmp(binding.component, "outdoor_temp") == 0) {
     home_outdoor_temp_render(state);
+    return;
+  }
+  if (strncmp(binding.component, "tiles_", HOME_TILES_ROLE_OFFSET) == 0) {
+    home_tiles_render(binding, state);
     return;
   }
   ESP_LOGW(TAG, "'%s' is not a subscribable home component", binding.component);
@@ -880,6 +1024,13 @@ void home_button_repaint() {
   }
   if (outdoor_temp_shown == Visibility::SHOWN && outdoor_temp_text[0] != '\0') {
     nextion_display->set_component_text(hmi::home::OUTDOOR_TEMP.name, outdoor_temp_text);
+  }
+  // The temperature bar of the tiles home page
+  if (home_tiles_target_text[0] != '\0') {
+    nextion_display->set_component_text(HOME_TILES_TARGET, home_tiles_target_text);
+  }
+  if (home_tiles_temp_now_text[0] != '\0') {
+    nextion_display->set_component_text(HOME_TILES_TEMP_NOW, home_tiles_temp_now_text);
   }
 
   // And the values drawn from subscriptions, with their icons

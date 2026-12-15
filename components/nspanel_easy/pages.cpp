@@ -13,8 +13,14 @@ uint8_t current_page_id = 0;
 #define NSPANEL_EASY_HOME_PAGE_SIMPLE 0
 #endif  // NSPANEL_EASY_HOME_PAGE_SIMPLE
 
-// The simple home page (#339) replaces home when selected with `home_page_simple`
-uint8_t home_page_id = get_page_id(NSPANEL_EASY_HOME_PAGE_SIMPLE ? "home_simple" : "home");
+#ifndef NSPANEL_EASY_HOME_PAGE_TILES
+#define NSPANEL_EASY_HOME_PAGE_TILES 0
+#endif  // NSPANEL_EASY_HOME_PAGE_TILES
+
+// The simple home page (#339) replaces home when selected with `home_page_simple`,
+// and the tiles home page when selected with `home_page_tiles`, which wins when both are set
+uint8_t home_page_id =
+    get_page_id(NSPANEL_EASY_HOME_PAGE_TILES ? "home_tiles" : (NSPANEL_EASY_HOME_PAGE_SIMPLE ? "home_simple" : "home"));
 uint8_t last_page_id = UINT8_MAX;
 uint8_t wakeup_page_id = 1;
 

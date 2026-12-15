@@ -27,7 +27,7 @@ constexpr const char *const page_names[] = {
     "entitypage02", "entitypage03", "entitypage04", "fan",          "graph",     "keyb_num",     "light",
     "media_player", "notification", "popup_select", "qrcode",       "select",    "settings",     "switch",
     "timer",        "utilities",    "vacuum",       "water_heater", "weather01", "weather02",    "weather03",
-    "weather04",    "weather05",    "home_simple"};
+    "weather04",    "weather05",    "home_simple",  "home_tiles"};
 
 constexpr size_t PAGE_COUNT = sizeof(page_names) / sizeof(page_names[0]);
 static_assert(PAGE_COUNT <= UINT8_MAX, "PAGE_COUNT exceeds uint8_t range");
@@ -172,6 +172,7 @@ constexpr bool is_page_offline_capable(uint8_t page_id, bool climate_embedded) {
     case get_page_id("confirm"):
     case get_page_id("home"):
     case get_page_id("home_simple"):
+    case get_page_id("home_tiles"):
     case get_page_id("qrcode"):
     case get_page_id("screensaver"):
     case get_page_id("settings"):
@@ -179,6 +180,22 @@ constexpr bool is_page_offline_capable(uint8_t page_id, bool climate_embedded) {
     default:
       return false;
   }  // switch (page_id)
+}
+
+/**
+ * @brief Adds the tiles home page to a selection of pages that includes home.
+ *
+ * The hardware buttons bars and labels are selected by page name, and the tiles
+ * home page (`home_page_tiles`) has room for them where home has, so it follows home.
+ *
+ * @param pages_mask Selected pages, one bit per page id.
+ * @return The selection, with the tiles home page when it is the home page in use and home is selected.
+ */
+inline uint64_t pages_mask_follow_home(uint64_t pages_mask) {
+  if (home_page_id == get_page_id("home_tiles") && (pages_mask & (1ULL << get_page_id("home"))) != 0) {
+    pages_mask |= (1ULL << get_page_id("home_tiles"));
+  }  // if (tiles home page in use and home selected)
+  return pages_mask;
 }
 
 /**

@@ -260,6 +260,10 @@ script:
           id(buttons_bars_pages) = 1ULL << get_page_id("home");
           id(buttons_labels_pages) = 1ULL << get_page_id("home");
           id(buttons_pages_table_hash) = PAGE_TABLE_HASH;
+      - lambda: |-
+          // The tiles home page shows the bars and the labels where home is selected
+          id(buttons_bars_pages) = pages_mask_follow_home(id(buttons_bars_pages));
+          id(buttons_labels_pages) = pages_mask_follow_home(id(buttons_labels_pages));
 
   - id: !extend action_component_color
     then:
@@ -304,6 +308,7 @@ script:
               ESP_LOGW("${TAG_HW_BUTTONS}", "Buttons bars: no valid page selected, using 'home'");
               pages_mask = 1ULL << get_page_id("home");
             }  // if (has_page_names and pages_mask == 0)
+            pages_mask = pages_mask_follow_home(pages_mask);  // The tiles home page follows home
             // The bars on the current page must follow the new selection without waiting for a page load
             const bool was_shown = current_page_id < PAGE_COUNT and
                                    (id(buttons_bars_pages) & (1ULL << current_page_id)) != 0;
@@ -375,6 +380,7 @@ script:
               ESP_LOGW("${TAG_HW_BUTTONS}", "Labels: no valid page selected, using 'home'");
               pages_mask = 1ULL << get_page_id("home");
             }  // if (has_page_names and pages_mask == 0)
+            pages_mask = pages_mask_follow_home(pages_mask);  // The tiles home page follows home
             if (id(buttons_labels_pages) == pages_mask) return;
             // Labels already drawn on the current page must be cleared if it's no longer selected
             const bool was_shown = current_page_id < PAGE_COUNT and
@@ -566,7 +572,7 @@ script:
           };
           LabelPosition left;
           LabelPosition right;
-          if (current_page_id == get_page_id("home")) {
+          if (current_page_id == get_page_id("home") or current_page_id == get_page_id("home_tiles")) {
             background = "pic_background_main";
             fill = XSTR_FILL_CROP_IMAGE;
             left = is_eu ? LabelPosition{47, 286} : LabelPosition{16, 446};

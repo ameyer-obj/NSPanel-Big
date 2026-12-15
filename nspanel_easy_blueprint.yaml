@@ -8698,11 +8698,22 @@ actions:
                                         {"entity": value.entity, "attribute": "unit_of_measurement",
                                          "page": "home", "component": value.component ~ ":u"}] -%}
                                 {%- endfor -%}
+                                {#- Temperature bar of the tiles home page (`home_page_tiles`): the current temperature,
+                                    the target, its step and its limits of the main climate entity, one binding each -#}
+                                {%- set ns_tiles = namespace(items=[]) -%}
+                                {%- for component, attribute in {
+                                      "tiles_temp": "current_temperature", "tiles_target": "temperature",
+                                      "tiles_step": "target_temp_step", "tiles_min": "min_temp",
+                                      "tiles_max": "max_temp"}.items() -%}
+                                  {%- set ns_tiles.items = ns_tiles.items + [
+                                        {"entity": climate, "attribute": attribute, "page": "home", "component": component}] -%}
+                                {%- endfor -%}
                                 {{
                                   (
                                     (subs_chips | map("combine", {"page": "chips"}) | list)
                                     + ns_buttons.items
                                     + weather
+                                    + ns_tiles.items
                                     + ns_values.items
                                     + (home_page.custom_buttons | map("combine", {"page": "home"}) | list)
                                     + (climate_custom_buttons | map("combine", {"page": "climate"}) | list)

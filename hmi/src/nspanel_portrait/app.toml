@@ -43,6 +43,7 @@ pages = [
     "weather04",
     "weather05",
     "home_simple",
+    "home_tiles",
 ]
 pictures = [
     "picture-0000",

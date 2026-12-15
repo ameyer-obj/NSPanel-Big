@@ -214,6 +214,34 @@ void home_sub_render(const SubBinding &binding, const SubRuntime &rt, const char
  */
 void home_button_repaint();
 
+/**
+ * @brief Moves the target temperature of the tiles home page one step up or down.
+ *
+ * The new target is shown right away and kept until home_tiles_target_settle(),
+ * whatever Home Assistant reports in between. Nothing is sent to Home Assistant here.
+ *
+ * @param direction 1 for one step up, -1 for one step down.
+ * @return true when a target is waiting to be sent, false when the climate has no single target.
+ */
+bool home_tiles_target_step(int8_t direction);
+
+/**
+ * @brief Gets the target temperature chosen on the tiles home page, to send it to Home Assistant.
+ *
+ * @param entity Receives the climate entity id.
+ * @param value Receives the target temperature, with one decimal and a dot as separator.
+ * @return true when a target is waiting to be sent.
+ */
+bool home_tiles_target_take(std::string &entity, std::string &value);
+
+/**
+ * @brief Shows the target temperature reported by Home Assistant again on the tiles home page.
+ *
+ * Ends the wait started by home_tiles_target_step(), so a target Home Assistant
+ * did not accept is replaced by the one the climate really has.
+ */
+void home_tiles_target_settle();
+
 /// @brief Number of decimals of a home value when the Blueprint could not tell it.
 static constexpr uint8_t HOME_VALUE_DECIMALS_UNKNOWN = UINT8_MAX;
 

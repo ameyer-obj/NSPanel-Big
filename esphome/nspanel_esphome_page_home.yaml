@@ -12,6 +12,7 @@ substitutions:
   ## Change only in your      ##
   ## local yaml substitutions ##
   home_page_simple: false  # Prototype (#339): use the simple home page (clock and big custom buttons) as home
+  home_page_tiles: false   # Use the tiles home page (4 big custom buttons and a temperature bar) as home - US Portrait only
   TAG_PAGE_HOME: nspanel.page.home
   SUN_DEFAULT_LATITUDE: '0'
   SUN_DEFAULT_LONGITUDE: '0'
@@ -23,6 +24,7 @@ esphome:
   build_flags:
     - -D NSPANEL_EASY_PAGE_HOME
     - -D NSPANEL_EASY_HOME_PAGE_SIMPLE=${1 if home_page_simple else 0}
+    - -D NSPANEL_EASY_HOME_PAGE_TILES=${1 if home_page_tiles else 0}
     - -D NSPANEL_EASY_USE_WEATHER
 
 globals:
@@ -140,6 +142,16 @@ script:
                                          wrapText(name, 14, ${LANG_BYTES_PER_CHAR}).c_str());
             }  // for (each tile)
             #endif  // NSPANEL_EASY_HOME_PAGE_SIMPLE
+            // The tiles home page shows the first four, in a larger font
+            #if NSPANEL_EASY_HOME_PAGE_TILES
+            for (size_t i = 0; i < txt_list.size() and i < 4; ++i) {
+              std::string name = txt_list[i];
+              std::replace(name.begin(), name.end(), '\\', '/');  // Before the wrap, which adds "\r"
+              std::replace(name.begin(), name.end(), '"', '\'');
+              disp1->send_command_printf("home_tiles.name%02u.txt=\"%s\"", static_cast<unsigned>(i + 1),
+                                         wrapText(name, 12, ${LANG_BYTES_PER_CHAR}).c_str());
+            }  // for (each tile)
+            #endif  // NSPANEL_EASY_HOME_PAGE_TILES
             return;
           }  // if (home_simple_names)
           if (component == "sun_coordinates") {
@@ -238,6 +250,13 @@ script:
           disp1->set_component_font(hmi::home::BT_ENTITIES.name, id(home_custom_buttons_font_id));
           disp1->set_component_font(hmi::home::WIFI_ICON.name,   id(chip_font_id));
 
+          // Tiles home page: the icons of its temperature bar
+          #if NSPANEL_EASY_HOME_PAGE_TILES
+          disp1->set_component_text("home_tiles.temp_minus", Icons::MDI_MINUS);
+          disp1->set_component_text("home_tiles.temp_plus", Icons::MDI_PLUS);
+          disp1->set_component_text("home_tiles.temp_icon", Icons::MDI_THERMOMETER);
+          #endif  // NSPANEL_EASY_HOME_PAGE_TILES
+
           // Route custom button clicks through the confirmation dialog when the
           // blueprint asked for it. Only short clicks act on the entity; a long
           // click opens the detailed page and needs no confirmation.
@@ -249,8 +268,9 @@ script:
             if (event != "short_click") return false;
             // The confirm page re-emits the accepted click while it is still
             // showing, so the guard below is what stops it looping back here.
-            // The simple home page (#339) sends the same clicks as home
-            if (current_page_id != get_page_id("home") && current_page_id != get_page_id("home_simple")) return false;
+            // The simple home page (#339) and the tiles home page send the same clicks as home
+            if (current_page_id != get_page_id("home") && current_page_id != get_page_id("home_simple") &&
+                current_page_id != get_page_id("home_tiles")) return false;
 
             const uint8_t slot = parse_home_button_index(component.c_str());
             if (slot == UINT8_MAX) return false;
@@ -269,6 +289,45 @@ script:
   - id: !extend boot_wrap_up
     then:
       - script.execute: sun_coordinates_apply
+
+  - id: !extend event_from_display  # Defined by hw_display
+    then:
+      - lambda: |-
+          // Temperature bar of the tiles home page - CSV Format: home,tiles_temp,<up|down|open>
+          // ("open" is handled by the climate page package)
+          if (params_count != 3 or params[0] != "home" or params[1] != "tiles_temp") return;
+          #ifdef NSPANEL_EASY_SUBSCRIBE
+          if (params[2] == "up" or params[2] == "down") {
+            // Shown right away, and sent once the touches stop
+            if (home_tiles_target_step(params[2] == "up" ? 1 : -1)) home_tiles_target_send->execute();
+          }  // if (up or down)
+          #endif  // NSPANEL_EASY_SUBSCRIBE
+
+  # Sends the target temperature chosen on the tiles home page once the touches stop, then gives Home
+  # Assistant time to report it before the bar follows the reported target again
+  - id: home_tiles_target_send
+    mode: restart
+    then:
+      - delay: 800ms
+      - lambda: |-
+          #ifdef NSPANEL_EASY_SUBSCRIBE
+          std::string entity;
+          std::string value;
+          if (!home_tiles_target_take(entity, value)) return;
+          ESP_LOGD("${TAG_PAGE_HOME}", "Tiles: climate.set_temperature entity='%s' temperature=%s",
+                   entity.c_str(), value.c_str());
+          fire_ha_event("action_call", {
+            {"action", "climate.set_temperature"},
+            {"key", "temperature"},
+            {"value", value.c_str()},
+            {"entity", entity.c_str()}
+          });
+          #endif  // NSPANEL_EASY_SUBSCRIBE
+      - delay: 5s
+      - lambda: |-
+          #ifdef NSPANEL_EASY_SUBSCRIBE
+          home_tiles_target_settle();
+          #endif  // NSPANEL_EASY_SUBSCRIBE
 
   - id: home_colors_apply
     mode: single
@@ -342,6 +401,7 @@ script:
     then:
       - lambda: |-
           home_colors_apply->stop();
+          home_tiles_target_send->stop();
           page_home->stop();  // Page home is an exception to the stop_page_constructor, as it can be constructed in the background
           sun_coordinates_apply->stop();
           sun_state_update->stop();
