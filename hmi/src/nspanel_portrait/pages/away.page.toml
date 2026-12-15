@@ -1,0 +1,368 @@
+[page]
+name = "away"
+type = "page"
+sendkey = 3
+x = 0
+y = 0
+w = 320
+h = 480
+sta = 2
+bco = "#000000"
+pic = "picture-0000"
+
+[[component]]
+name = "icon_state"
+type = "text"
+sendkey = 3
+x = 10
+y = 8
+w = 35
+h = 35
+sta = 0
+font = "font-08"
+bco = "#000000"
+picc = "picture-0000"
+pco = "#ffffff"
+txt = "\uef9a"
+
+[[component]]
+name = "page_label"
+type = "text"
+sendkey = 3
+x = 46
+y = 8
+w = 204
+h = 30
+sta = 0
+font = "font-02"
+bco = "#000000"
+picc = "picture-0000"
+pco = "#ffffff"
+xcen = 0
+txt = "Away"
+txt_maxl = 100
+
+[[component]]
+name = "button_back"
+type = "button"
+sendkey = 3
+x = 260
+y = 0
+w = 60
+h = 48
+sta = 0
+style = 0
+font = "font-08"
+picc = "picture-0000"
+bco = "#000000"
+picc2 = "picture-0000"
+bco2 = "#000000"
+pco = "#848284"
+txt = ""
+txt_maxl = 3
+
+[[component]]
+name = "vac_bg"
+type = "text"
+x = 9
+y = 56
+w = 302
+h = 68
+sta = 1
+bco = "#212421"
+txt = ""
+txt_maxl = 0
+
+[[component]]
+name = "vac_icon"
+type = "text"
+x = 17
+y = 62
+w = 64
+h = 56
+sta = 1
+font = "font-10"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = "\ue70c"
+txt_maxl = 3
+
+[[component]]
+name = "vac_title"
+type = "text"
+x = 88
+y = 62
+w = 156
+h = 30
+sta = 1
+font = "font-02"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 0
+ycen = 1
+txt = "Run vacuum"
+txt_maxl = 20
+
+[[component]]
+name = "vac_state"
+type = "text"
+x = 88
+y = 92
+w = 156
+h = 26
+sta = 1
+font = "font-01"
+bco = "#212421"
+pco = "#cecfce"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 30
+
+[[component]]
+name = "vac_sw"
+type = "text"
+x = 246
+y = 62
+w = 60
+h = 56
+sta = 1
+font = "font-10"
+bco = "#212421"
+pco = "#3da5ff"
+xcen = 1
+ycen = 1
+txt = "\ue520"
+txt_maxl = 3
+
+[[component]]
+name = "vac_hot"
+type = "hotspot"
+sendkey = 3
+x = 9
+y = 56
+w = 302
+h = 68
+
+[[component]]
+name = "lbl_for"
+type = "text"
+x = 20
+y = 128
+w = 200
+h = 24
+sta = 1
+font = "font-01"
+bco = "#000000"
+pco = "#cecfce"
+xcen = 0
+ycen = 1
+txt = "Away for"
+txt_maxl = 20
+
+[[component]]
+name = "hour1"
+type = "text"
+sendkey = 3
+x = 9
+y = 156
+w = 147
+h = 70
+sta = 1
+font = "font-04"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = "1 h"
+txt_maxl = 6
+
+[[component]]
+name = "hour2"
+type = "text"
+sendkey = 3
+x = 164
+y = 156
+w = 147
+h = 70
+sta = 1
+font = "font-04"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = "4 h"
+txt_maxl = 6
+
+[[component]]
+name = "hour3"
+type = "text"
+sendkey = 3
+x = 9
+y = 234
+w = 147
+h = 70
+sta = 1
+font = "font-04"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = "8 h"
+txt_maxl = 6
+
+[[component]]
+name = "hour4"
+type = "text"
+sendkey = 3
+x = 164
+y = 234
+w = 147
+h = 70
+sta = 1
+font = "font-04"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = "12 h"
+txt_maxl = 6
+
+[[component]]
+name = "date_bg"
+type = "text"
+x = 9
+y = 312
+w = 302
+h = 62
+sta = 1
+bco = "#212421"
+txt = ""
+txt_maxl = 0
+
+[[component]]
+name = "date_icon"
+type = "text"
+x = 18
+y = 322
+w = 44
+h = 42
+sta = 1
+font = "font-08"
+bco = "#212421"
+pco = "#ff7d31"
+xcen = 1
+ycen = 1
+txt = "\ue0ec"
+txt_maxl = 3
+
+[[component]]
+name = "date_lbl"
+type = "text"
+x = 70
+y = 322
+w = 236
+h = 42
+sta = 1
+font = "font-02"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 0
+ycen = 1
+txt = "Pick a return date"
+txt_maxl = 30
+
+[[component]]
+name = "date_hot"
+type = "hotspot"
+sendkey = 3
+x = 9
+y = 312
+w = 302
+h = 62
+
+[[component]]
+name = "st_bg"
+type = "text"
+x = 9
+y = 382
+w = 302
+h = 90
+sta = 1
+bco = "#212421"
+txt = ""
+txt_maxl = 0
+
+[[component]]
+name = "st_lbl"
+type = "text"
+x = 20
+y = 388
+w = 172
+h = 24
+sta = 1
+font = "font-01"
+bco = "#212421"
+pco = "#cecfce"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 20
+
+[[component]]
+name = "st_date"
+type = "text"
+x = 20
+y = 412
+w = 172
+h = 28
+sta = 1
+font = "font-02"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 30
+
+[[component]]
+name = "st_time"
+type = "text"
+x = 20
+y = 440
+w = 172
+h = 28
+sta = 1
+font = "font-02"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 20
+
+[[component]]
+name = "back_bt"
+type = "text"
+sendkey = 3
+x = 198
+y = 398
+w = 104
+h = 58
+sta = 1
+font = "font-02"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = "I'm back"
+txt_maxl = 12
+
+[[component]]
+name = "lastclick"
+type = "variable"
+sta = 1
+txt = ""
+txt_maxl = 60

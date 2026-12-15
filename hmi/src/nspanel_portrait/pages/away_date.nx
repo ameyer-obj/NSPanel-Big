@@ -1,0 +1,56 @@
+// Calendar of the away page: the firmware draws the month and keeps the selected day,
+// so the display only reports the touches, as events of the home page.
+on away_date.load:
+  if(api==0)
+  {
+    page home_page_id
+  }
+  // Back button (shown on all pages)
+  button_back.font=button_back_font
+  button_back.pco=color_pco_navigation
+  dim=brightness
+  sendme
+
+on prev.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_cal,prev",0
+  printh 00
+  printh FF FF FF
+
+on next.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_cal,next",0
+  printh 00
+  printh FF FF FF
+
+on grid.down:
+  // The cell touched, 0 to 41: 7 columns and 6 rows of 44 px
+  sys0=tch0-grid.x
+  sys0/=44
+  sys1=tch1-grid.y
+  sys1/=44
+  sys2=sys1*7
+  sys2+=sys0
+  covx sys2,va1.txt,0,0
+  lastclick.txt="home,tiles_cal,day,"+va1.txt
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints lastclick.txt,0
+  printh 00
+  printh FF FF FF
+
+on set_bt.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_cal,set",0
+  printh 00
+  printh FF FF FF
+
+on button_back.down:
+  page away

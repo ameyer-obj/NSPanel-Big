@@ -260,11 +260,21 @@ script:
           // Route custom button clicks through the confirmation dialog when the
           // blueprint asked for it. Only short clicks act on the entity; a long
           // click opens the detailed page and needs no confirmation.
-          #ifdef NSPANEL_EASY_PAGE_CONFIRM
           click_interceptor = [](const std::string &page,
                                  const std::string &event,
                                  const std::string &component) -> bool {
             if (page != "home") return false;
+
+            // Tiles home page: a tile can open the lights or the away page instead
+            #ifdef NSPANEL_EASY_PAGE_TILES
+            const uint8_t tiles_page = tiles_click_target(component, event == "long_click");
+            if (tiles_page != UINT8_MAX) {
+              goto_page->execute(tiles_page);
+              return true;
+            }  // if (tile opening a page)
+            #endif  // NSPANEL_EASY_PAGE_TILES
+
+            #ifdef NSPANEL_EASY_PAGE_CONFIRM
             if (event != "short_click") return false;
             // The confirm page re-emits the accepted click while it is still
             // showing, so the guard below is what stops it looping back here.
@@ -283,8 +293,10 @@ script:
             disp1->set_component_value("confirm.page_id", current_page_id);  // Back to the page of the click
             goto_page->execute(get_page_id("confirm"));
             return true;
+            #else  // NSPANEL_EASY_PAGE_CONFIRM
+            return false;
+            #endif  // NSPANEL_EASY_PAGE_CONFIRM
           };
-          #endif  // NSPANEL_EASY_PAGE_CONFIRM
 
   - id: !extend boot_wrap_up
     then:

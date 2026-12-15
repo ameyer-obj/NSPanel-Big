@@ -872,6 +872,123 @@ blueprint:
           description: *description_ask_for_confirmation
           selector:
             boolean:
+    tiles_pages:
+      name: Tiles home page - Lights and away pages
+      icon: mdi:view-grid
+      description: >
+        Pages opened from the tiles of the tiles home page (`home_page_tiles`, US Portrait only).
+      collapsed: true
+      input:
+        tiles_lights:
+          name: Lights page - Lights of the brightness slider
+          description: >
+            # ✅ TILES HOME PAGE - LIGHTS PAGE ✅
+
+            Light (or group of lights) controlled by the brightness slider and the power button of the lights page.
+
+            Select the same entity on a Home page custom button (1 to 4):
+            its tile turns the lights on and off when tapped, and opens the lights page when held.
+
+            *Only one entity may be selected.*
+          default: *selector_entity_single_default_empty
+          selector: &selector_tiles_light
+            entity:
+              multiple: *selector_entity_single_multiple
+              filter:
+                domain: light
+        tiles_color_light:
+          name: Lights page - Light of the colour buttons
+          description: >
+            Light whose colour is set by the colour buttons and the "White" button of the lights page.
+            It can be one of the lights of the group above, or a group of the lights able to show colours.
+
+            *Only one entity may be selected.*
+          default: *selector_entity_single_default_empty
+          selector: *selector_tiles_light
+        tiles_color1:
+          name: Lights page - Colour button 1
+          description: Colour set by button 1 of the lights page.
+          default: [255, 0, 0]
+          selector: *color_selector
+        tiles_color2:
+          name: Lights page - Colour button 2
+          description: Colour set by button 2 of the lights page.
+          default: [255, 120, 0]
+          selector: *color_selector
+        tiles_color3:
+          name: Lights page - Colour button 3
+          description: Colour set by button 3 of the lights page.
+          default: [255, 220, 0]
+          selector: *color_selector
+        tiles_color4:
+          name: Lights page - Colour button 4
+          description: Colour set by button 4 of the lights page.
+          default: [0, 255, 0]
+          selector: *color_selector
+        tiles_color5:
+          name: Lights page - Colour button 5
+          description: Colour set by button 5 of the lights page.
+          default: [0, 255, 255]
+          selector: *color_selector
+        tiles_color6:
+          name: Lights page - Colour button 6
+          description: Colour set by button 6 of the lights page.
+          default: [0, 0, 255]
+          selector: *color_selector
+        tiles_color7:
+          name: Lights page - Colour button 7
+          description: Colour set by button 7 of the lights page.
+          default: [160, 0, 255]
+          selector: *color_selector
+        tiles_color8:
+          name: Lights page - Colour button 8
+          description: Colour set by button 8 of the lights page.
+          default: [255, 0, 150]
+          selector: *color_selector
+        tiles_away:
+          name: Away page - Away toggle
+          description: >
+            # ✅ TILES HOME PAGE - AWAY PAGE ✅
+
+            Toggle helper (`input_boolean`) turned on when a duration or a return date is chosen on the away page,
+            and turned off by its "I'm back" button. Use it in your automations.
+            The page follows it, so it can also be turned on or off by Home Assistant.
+
+            Select the same entity on a Home page custom button (1 to 4): its tile opens the away page.
+
+            *Only one entity may be selected.*
+          default: *selector_entity_single_default_empty
+          selector:
+            entity:
+              multiple: *selector_entity_single_multiple
+              filter:
+                domain: input_boolean
+        tiles_away_until:
+          name: Away page - Date and time of the return
+          description: >
+            Date and time helper (`input_datetime`, with both date and time) set to the end of the duration chosen
+            on the away page, or to the start of the return date picked on its calendar, just before the away toggle turns on.
+
+            *Only one entity may be selected.*
+          default: *selector_entity_single_default_empty
+          selector:
+            entity:
+              multiple: *selector_entity_single_multiple
+              filter:
+                domain: input_datetime
+        tiles_away_vacuum:
+          name: Away page - Vacuum (Optional)
+          description: >
+            Vacuum started when away is set, unless its switch on the away page was turned off first.
+            The switch is on every time the page is opened.
+
+            *Only one entity may be selected.*
+          default: *selector_entity_single_default_empty
+          selector:
+            entity:
+              multiple: *selector_entity_single_multiple
+              filter:
+                domain: vacuum
     home_page_general_settings:
       name: Home page - General settings
       icon: mdi:home
@@ -7868,6 +7985,23 @@ actions:
       media_player_update_interval: !input 'media_player_update_interval'
       media_player_update_delay: !input 'media_player_update_delay'
 
+      ##### Lights and away pages of the tiles home page #####
+      tiles_pages:
+        lights: !input tiles_lights
+        color: !input tiles_color_light
+        away: !input tiles_away
+        until: !input tiles_away_until
+        vacuum: !input tiles_away_vacuum
+        colors:
+          - !input tiles_color1
+          - !input tiles_color2
+          - !input tiles_color3
+          - !input tiles_color4
+          - !input tiles_color5
+          - !input tiles_color6
+          - !input tiles_color7
+          - !input tiles_color8
+
       ##### GENERAL ENTITYS #####
       climate: !input climate
       embedded_climate: '{{ climate == thermostat_embedded }}'
@@ -8708,6 +8842,16 @@ actions:
                                   {%- set ns_tiles.items = ns_tiles.items + [
                                         {"entity": climate, "attribute": attribute, "page": "home", "component": component}] -%}
                                 {%- endfor -%}
+                                {#- Lights and away pages of the tiles home page: the state of each entity, the brightness (:b)
+                                    and name (:n) of the lights, and the colour (:c) and name (:n) of the colour light -#}
+                                {%- for component, key, attribute in [
+                                      ("lights", "lights", ""), ("lights:b", "lights", "brightness"),
+                                      ("lights:n", "lights", "friendly_name"), ("color", "color", ""),
+                                      ("color:c", "color", "rgb_color"), ("color:n", "color", "friendly_name"),
+                                      ("away", "away", ""), ("until", "until", ""), ("vacuum", "vacuum", "")] -%}
+                                  {%- set ns_tiles.items = ns_tiles.items + [
+                                        {"entity": tiles_pages[key], "attribute": attribute, "page": "tiles", "component": component}] -%}
+                                {%- endfor -%}
                                 {{
                                   (
                                     (subs_chips | map("combine", {"page": "chips"}) | list)
@@ -9006,6 +9150,20 @@ actions:
                                     {{ ns.decimal_value }}
                                 continue_on_error: true
                               - *delay_boot
+                          # Colours of the colour buttons of the lights page of the tiles home page, as 0xRRGGBB
+                          - alias: Lights page - Colour buttons
+                            repeat:
+                              for_each: '{{ tiles_pages.colors }}'
+                              sequence:
+                                - condition: '{{ repeat.item is list and repeat.item | count == 3 }}'
+                                - action: 'esphome.{{ action_prefix }}_component_val'
+                                  data:
+                                    page: mem
+                                    id: 'tiles_color{{ repeat.index }}'
+                                    val: '{{ repeat.item[0] | int(0) * 65536 + repeat.item[1] | int(0) * 256 + repeat.item[2] | int(0) }}'
+                                  continue_on_error: true
+                                - *delay_default
+                          - *delay_boot
                           # Names of the tiles of the simple home page (#339): the button's title, or the entity's name.
                           # The panel wraps them on two lines, as the names of the buttons on the button pages.
                           - alias: Simple home page - Tile names

@@ -1,0 +1,250 @@
+#####################################################################################################
+#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####################################################################################################
+##### ESPHOME Pages of the tiles home page: lights, away and its calendar                       #####
+##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
+##### For normal use with the Blueprint, no changes are necessary.                              #####
+#####                                                                                           #####
+##### The pages are opened from the tiles of the tiles home page (`home_page_tiles`), and are   #####
+##### drawn by the panel from API subscriptions (see page_tiles.h). US Portrait only.           #####
+#####################################################################################################
+---
+substitutions:
+  ##############################
+  ## Change only in your      ##
+  ## local yaml substitutions ##
+  tiles_lights_white_kelvin: '4500'      # Colour temperature (K) set by the "White" button of the lights page
+  tiles_lights_off_white_kelvin: '2700'  # Colour temperature (K) set by the "Off white" button of the lights page
+  ##############################
+
+  TAG_PAGE_TILES: nspanel.page.tiles
+
+esphome:
+  build_flags:
+    - -D NSPANEL_EASY_PAGE_TILES
+
+script:
+  - id: !extend action_component_val
+    then:
+      - lambda: |-
+          // Colours of the colour buttons of the lights page: tiles_color1 to tiles_color8, as 0xRRGGBB
+          if (page != "mem" or component.size() != 12 or component.compare(0, 11, "tiles_color") != 0) return;
+          const char number = component[11];
+          if (number < '1' or number > '0' + TILES_COLOR_COUNT or val < 0 or val > 0xFFFFFF) {
+            ESP_LOGW("${TAG_PAGE_TILES}", "%s=%" PRId32 " ignored", component.c_str(), val);
+            return;
+          }  // if (not a colour button, or not a colour)
+          tiles_color_set(static_cast<uint8_t>(number - '1'), static_cast<uint32_t>(val));
+
+  - id: !extend boot_early_routines
+    then:
+      # Dates and times of the away page, in the language and formats of the panel.
+      # In a lambda of its own, without preprocessor lines, which cannot be mixed with these substitutions.
+      - lambda: |-
+          tiles_set_formatter([](const struct tm &when, TilesText kind) -> std::string {
+            static const char* const weekdays_short[7] = {
+              "${LOCALIZATION[LANG].weekdays_short.sun}",
+              "${LOCALIZATION[LANG].weekdays_short.mon}",
+              "${LOCALIZATION[LANG].weekdays_short.tue}",
+              "${LOCALIZATION[LANG].weekdays_short.wed}",
+              "${LOCALIZATION[LANG].weekdays_short.thu}",
+              "${LOCALIZATION[LANG].weekdays_short.fri}",
+              "${LOCALIZATION[LANG].weekdays_short.sat}"
+            };
+            static const char* const months[12] = {
+              "${LOCALIZATION[LANG].months.jan}", "${LOCALIZATION[LANG].months.feb}",
+              "${LOCALIZATION[LANG].months.mar}", "${LOCALIZATION[LANG].months.apr}",
+              "${LOCALIZATION[LANG].months.may}", "${LOCALIZATION[LANG].months.jun}",
+              "${LOCALIZATION[LANG].months.jul}", "${LOCALIZATION[LANG].months.aug}",
+              "${LOCALIZATION[LANG].months.sep}", "${LOCALIZATION[LANG].months.oct}",
+              "${LOCALIZATION[LANG].months.nov}", "${LOCALIZATION[LANG].months.dec}"
+            };
+            static const char* const months_short[12] = {
+              "${LOCALIZATION[LANG].months_short.jan}", "${LOCALIZATION[LANG].months_short.feb}",
+              "${LOCALIZATION[LANG].months_short.mar}", "${LOCALIZATION[LANG].months_short.apr}",
+              "${LOCALIZATION[LANG].months_short.may}", "${LOCALIZATION[LANG].months_short.jun}",
+              "${LOCALIZATION[LANG].months_short.jul}", "${LOCALIZATION[LANG].months_short.aug}",
+              "${LOCALIZATION[LANG].months_short.sep}", "${LOCALIZATION[LANG].months_short.oct}",
+              "${LOCALIZATION[LANG].months_short.nov}", "${LOCALIZATION[LANG].months_short.dec}"
+            };
+            char buffer[48];
+            if (kind == TilesText::MONTH) {
+              snprintf(buffer, sizeof(buffer), "%s %d", months[when.tm_mon], when.tm_year + 1900);
+              return buffer;
+            } else if (kind == TilesText::DATE) {
+              snprintf(buffer, sizeof(buffer), "%s, %s %d", weekdays_short[when.tm_wday], months_short[when.tm_mon],
+                       when.tm_mday);
+              return buffer;
+            }  // if (kind)
+            // The time, in the format of the clock of the home page
+            std::string format = id(mui_time_format);
+            const int hour12 = (when.tm_hour == 0) ? 12 : (when.tm_hour > 12) ? (when.tm_hour - 12) : when.tm_hour;
+            nspanel_easy::replace_all(format, "%-H", to_string(when.tm_hour).c_str());
+            nspanel_easy::replace_all(format, "%-I", to_string(hour12).c_str());
+            nspanel_easy::replace_all(format, "%p", (when.tm_hour < 12) ? "${LOCALIZATION[LANG].meridiem.am}"
+                                                                        : "${LOCALIZATION[LANG].meridiem.pm}");
+            if (strftime(buffer, sizeof(buffer), format.c_str(), &when) == 0) return "";
+            return buffer;
+          });
+
+  - id: !extend event_from_display  # Defined by hw_display
+    then:
+      - lambda: |-
+          // Sent as events of the home page, which are not forwarded to Home Assistant - CSV Format:
+          //   home,tiles_lights,brightness,<0-100> | home,tiles_lights,power
+          //   home,tiles_lights,color,<1-8>        | home,tiles_lights,white | home,tiles_lights,offwhite
+          //   home,tiles_away,hours,<hours>        | home,tiles_away,vacuum | home,tiles_away,back
+          //   home,tiles_cal,prev | home,tiles_cal,next | home,tiles_cal,day,<cell 0-41> | home,tiles_cal,set
+          if (params_count < 3 or params[0] != "home") return;
+          const std::string &group = params[1];
+          const std::string &command = params[2];
+          const auto number = params_count > 3 ? parse_number<int>(params[3]) : optional<int>{};
+
+          // Today, for the calendar; a year of 0 while the clock is not set
+          const ESPTime now = id(time_provider).now();
+          TilesDate today;
+          if (now.is_valid()) {
+            today.year = now.year;
+            today.month = now.month;
+            today.day = now.day_of_month;
+          }  // if (clock set)
+
+          if (group == "tiles_lights") {
+            const std::string lights = tiles_lights_entity();
+            const std::string color = tiles_color_entity();
+            if (command == "brightness" and number.has_value() and *number >= 0 and *number <= 100 and !lights.empty()) {
+              fire_ha_event("action_call", {
+                {"action", "light.turn_on"},
+                {"key", "brightness_pct"},
+                {"value", to_string(*number).c_str()},
+                {"entity", lights.c_str()}
+              });
+            } else if (command == "power" and !lights.empty()) {
+              fire_ha_event("action_call", {
+                {"action", "light.toggle"},
+                {"entity", lights.c_str()}
+              });
+            } else if (command == "color" and number.has_value() and !color.empty()) {
+              uint8_t red = 0;
+              uint8_t green = 0;
+              uint8_t blue = 0;
+              if (*number < 1 or !tiles_color_get(static_cast<uint8_t>(*number - 1), red, green, blue)) return;
+              fire_ha_event("action_call", {
+                {"action", "light.turn_on"},
+                {"key", "rgb_color"},
+                {"red", to_string(red).c_str()},
+                {"green", to_string(green).c_str()},
+                {"blue", to_string(blue).c_str()},
+                {"entity", color.c_str()}
+              });
+            } else if ((command == "white" or command == "offwhite") and !color.empty()) {
+              fire_ha_event("action_call", {
+                {"action", "light.turn_on"},
+                {"key", "color_temp_kelvin"},
+                {"value", command == "white" ? "${tiles_lights_white_kelvin}" : "${tiles_lights_off_white_kelvin}"},
+                {"entity", color.c_str()}
+              });
+            } else {
+              ESP_LOGW("${TAG_PAGE_TILES}", "Lights: '%s' ignored (no entity selected in the Blueprint?)", command.c_str());
+            }  // if (command)
+
+          } else if (group == "tiles_away") {
+            const std::string away = tiles_away_entity();
+            if (command == "vacuum") {
+              tiles_vacuum_toggle();
+            } else if (command == "back" and !away.empty()) {
+              tiles_away_send->stop();
+              fire_ha_event("action_call", {
+                {"action", "homeassistant.turn_off"},
+                {"entity", away.c_str()}
+              });
+            } else if (command == "hours" and number.has_value() and *number >= 1 and *number <= 24 * 366) {
+              if (!now.is_valid()) {
+                ESP_LOGW("${TAG_PAGE_TILES}", "Away: the clock is not set");
+                return;
+              }  // if (clock not set)
+              const ESPTime until = ESPTime::from_epoch_local(now.timestamp + static_cast<time_t>(*number) * 3600);
+              char buffer[32];  // "YYYY-MM-DD HH:MM:SS" + null terminator, with room for any value of the fields
+              snprintf(buffer, sizeof(buffer), "%04u-%02u-%02u %02u:%02u:00", static_cast<unsigned>(until.year),
+                       static_cast<unsigned>(until.month), static_cast<unsigned>(until.day_of_month),
+                       static_cast<unsigned>(until.hour), static_cast<unsigned>(until.minute));
+              tiles_away_send->execute(buffer, tiles_vacuum_enabled());
+            } else {
+              ESP_LOGW("${TAG_PAGE_TILES}", "Away: '%s' ignored", command.c_str());
+            }  // if (command)
+
+          } else if (group == "tiles_cal") {
+            if (command == "prev" or command == "next") {
+              tiles_calendar_step(command == "next" ? 1 : -1, today);
+            } else if (command == "day" and number.has_value() and *number >= 0 and *number < TILES_CALENDAR_CELLS) {
+              tiles_calendar_select(static_cast<uint8_t>(*number), today);
+            } else if (command == "set") {
+              TilesDate date;
+              if (!tiles_calendar_selected(date)) return;
+              // Away until the start of the day selected
+              char buffer[32];  // "YYYY-MM-DD HH:MM:SS" + null terminator, with room for any value of the fields
+              snprintf(buffer, sizeof(buffer), "%04u-%02u-%02u 00:00:00", static_cast<unsigned>(date.year),
+                       static_cast<unsigned>(date.month), static_cast<unsigned>(date.day));
+              tiles_away_send->execute(buffer, tiles_vacuum_enabled());
+              goto_page->execute(get_page_id("away"));
+            } else {
+              ESP_LOGW("${TAG_PAGE_TILES}", "Calendar: '%s' ignored", command.c_str());
+            }  // if (command)
+          }  // if (group)
+
+  - id: !extend page_change
+    then:
+      - lambda: |-
+          const ESPTime now = id(time_provider).now();
+          TilesDate today;
+          if (now.is_valid()) {
+            today.year = now.year;
+            today.month = now.month;
+            today.day = now.day_of_month;
+          }  // if (clock set)
+          tiles_page_opened(current_page_id, last_page_id, today);
+
+  - id: !extend stop_all
+    then:
+      - lambda: |-
+          tiles_away_send->stop();
+
+  # Tells Home Assistant the home is empty: the date and time of the return first, so it is there when the
+  # away toggle turns on, then the toggle, then the vacuum. The Blueprint runs each call on its own, so
+  # they are spaced to arrive in this order.
+  - id: tiles_away_send
+    mode: restart
+    parameters:
+      until: string  # Date and time of the return, as "YYYY-MM-DD HH:MM:SS"
+      vacuum: bool   # Start the vacuum
+    then:
+      - lambda: |-
+          const std::string entity = tiles_until_entity();
+          ESP_LOGD("${TAG_PAGE_TILES}", "Away until %s (vacuum: %s)", until.c_str(), YESNO(vacuum));
+          if (entity.empty()) return;
+          fire_ha_event("action_call", {
+            {"action", "input_datetime.set_datetime"},
+            {"key", "datetime"},
+            {"value", until.c_str()},
+            {"entity", entity.c_str()}
+          });
+      - delay: 750ms
+      - lambda: |-
+          const std::string entity = tiles_away_entity();
+          if (entity.empty()) {
+            ESP_LOGW("${TAG_PAGE_TILES}", "Away: no away toggle selected in the Blueprint");
+            return;
+          }  // if (no away toggle)
+          fire_ha_event("action_call", {
+            {"action", "homeassistant.turn_on"},
+            {"entity", entity.c_str()}
+          });
+      - delay: 750ms
+      - lambda: |-
+          const std::string entity = tiles_vacuum_entity();
+          if (!vacuum or entity.empty()) return;
+          fire_ha_event("action_call", {
+            {"action", "vacuum.start"},
+            {"entity", entity.c_str()}
+          });
+...

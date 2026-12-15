@@ -49,173 +49,13 @@ txt = ""
 txt_maxl = 100
 
 [[component]]
-name = "chip_relay1"
-type = "text"
-sendkey = 0
-x = 15
-y = 2
-w = 30
-h = 30
-sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#cecfce"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "chip_relay2"
-type = "text"
-sendkey = 0
-x = 44
-y = 2
-w = 30
-h = 30
-sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#cecfce"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "chip_climate"
-type = "text"
-sendkey = 0
-x = 73
-y = 2
-w = 30
-h = 30
-sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#cecfce"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "chip01"
-type = "text"
-sendkey = 0
-x = 102
-y = 2
-w = 30
-h = 30
-sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#cecfce"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "chip02"
-type = "text"
-sendkey = 0
-x = 131
-y = 2
-w = 30
-h = 30
-sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#cecfce"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "chip03"
-type = "text"
-sendkey = 0
-x = 160
-y = 2
-w = 30
-h = 30
-sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#cecfce"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "chip04"
-type = "text"
-sendkey = 0
-x = 189
-y = 2
-w = 30
-h = 30
-sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#cecfce"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "chip05"
-type = "text"
-sendkey = 0
-x = 218
-y = 2
-w = 30
-h = 30
-sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#cecfce"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "chip06"
-type = "text"
-sendkey = 0
-x = 247
-y = 2
-w = 30
-h = 30
-sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#cecfce"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "chip07"
-type = "text"
-sendkey = 0
-x = 276
-y = 2
-w = 30
-h = 30
-sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#cecfce"
-txt = ""
-txt_maxl = 3
-
-[[component]]
 name = "wifi_icon"
 type = "text"
 sendkey = 3
-x = 282
-y = 36
+x = 286
+y = 42
 w = 30
-h = 30
+h = 28
 sta = 0
 font = "SarasaGothicSC-Regular"
 bco = "#000000"
@@ -228,16 +68,16 @@ txt_maxl = 5
 name = "time"
 type = "text"
 sendkey = 3
-x = 100
-y = 33
-w = 120
-h = 38
+x = 4
+y = 2
+w = 110
+h = 40
 sta = 0
 font = "font-04"
 bco = "#000000"
 picc = "picture-0000"
 pco = "#ffffff"
-xcen = 1
+xcen = 2
 txt = ""
 txt_maxl = 5
 
@@ -245,8 +85,8 @@ txt_maxl = 5
 name = "meridiem"
 type = "text"
 sendkey = 3
-x = 212
-y = 45
+x = 116
+y = 14
 w = 44
 h = 24
 sta = 0
@@ -257,6 +97,61 @@ pco = "#ffffff"
 xcen = 0
 txt = ""
 txt_maxl = 4
+
+[[component]]
+name = "date"
+type = "text"
+sendkey = 0
+x = 8
+y = 44
+w = 200
+h = 24
+sta = 0
+font = "font-01"
+bco = "#000000"
+picc = "picture-0000"
+pco = "#cecfce"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 25
+
+[[component]]
+name = "weather"
+type = "text"
+vscope = 1
+sendkey = 0
+x = 190
+y = 2
+w = 44
+h = 40
+sta = 0
+font = "font-08"
+bco = "#000000"
+picc = "picture-0000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 3
+
+[[component]]
+name = "outdoor"
+type = "text"
+sendkey = 0
+x = 234
+y = 2
+w = 82
+h = 40
+sta = 0
+font = "font-02"
+bco = "#000000"
+picc = "picture-0000"
+pco = "#ffffff"
+xcen = 2
+ycen = 1
+txt = ""
+txt_maxl = 8
 
 [[component]]
 name = "tile01"

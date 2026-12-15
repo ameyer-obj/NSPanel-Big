@@ -35,6 +35,7 @@ from test_variable_entity import MockHomeAssistant, MockState, find, render
 STEP_ALIAS = "API Subscriptions"
 GLOBALS_ALIAS = "Global variables"
 RESULT_NAME = "api_subscriptions"
+GLOBAL_NAMES = ("home_page", "tiles_pages")  # Global variables read by the step, rendered from the inputs
 
 NSPANEL_TEMP = "sensor.nspanel_temperature"
 THERMOSTAT_EMBEDDED = "climate.nspanel_thermostat"
@@ -82,7 +83,7 @@ def resolve(node, inputs):
 
 
 def load(path):
-    """Return the variables of the step, in order up to the result, and the global `home_page` variable."""
+    """Return the variables of the step, in order up to the result, and the global variables it reads."""
     with open(path, encoding="utf-8") as f:
         data = yaml.load(f, Loader=InputLoader)  # nosec B506 - SafeLoader subclass
     step = find(data.get("actions"), lambda d: d.get("alias") == STEP_ALIAS)
@@ -96,17 +97,19 @@ def load(path):
             continue
         variables.extend(found.items())
         if RESULT_NAME in found:
-            return variables, global_step["variables"]["home_page"]
+            # `tiles_pages` only exists from the version with the lights and away pages of the tiles home page
+            return variables, {name: global_step["variables"][name] for name in GLOBAL_NAMES
+                               if name in global_step["variables"]}
     sys.exit(f"ERROR: '{RESULT_NAME}' not found in '{STEP_ALIAS}' of {path}")
 
 
-def run(hass, variables, home_page, case):
+def run(hass, variables, global_variables, case):
     """Render the variables in order, each seeing the ones before it, and return the result."""
     hass.db = case["db"]
     context = {
         "nspaneltemp": NSPANEL_TEMP,
         "thermostat_embedded": THERMOSTAT_EMBEDDED,
-        "home_page": render(hass, resolve(home_page, case["inputs"]), {}),
+        **{name: render(hass, resolve(value, case["inputs"]), {}) for name, value in global_variables.items()},
         # Global variable; the button pages are checked by button_checks(), so the random cases leave them empty
         "buttons_pages": {"labels": {}, "buttons": case.get("buttons", [])},
     }

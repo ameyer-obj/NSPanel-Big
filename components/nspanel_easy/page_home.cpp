@@ -373,6 +373,50 @@ static void home_button_render(const SubBinding &binding, const SubRuntime &rt, 
 
 #ifdef NSPANEL_EASY_USE_WEATHER
 
+/**
+ * @brief Icon of a weather condition, for the tiles home page.
+ *
+ * @param index Index of the condition in WEATHER_CONDITIONS; 0 for none.
+ * @param sun_up Whether the sun is above the horizon.
+ * @return The icon; a blank when there is no condition.
+ */
+static const char *home_tiles_weather_icon(uint8_t index, bool sun_up) {
+  switch (index) {
+    case 1:  // clear_night
+      return Icons::MDI_WEATHER_NIGHT;
+    case 2:  // cloudy
+      return Icons::MDI_WEATHER_CLOUDY;
+    case 3:  // exceptional
+      return Icons::MDI_ALERT_CIRCLE_OUTLINE;
+    case 4:  // fog
+      return Icons::MDI_WEATHER_FOG;
+    case 5:  // hail
+      return Icons::MDI_WEATHER_HAIL;
+    case 6:  // lightning
+      return Icons::MDI_WEATHER_LIGHTNING;
+    case 7:  // lightning_rainy
+      return Icons::MDI_WEATHER_LIGHTNING_RAINY;
+    case 8:  // partlycloudy
+      return sun_up ? Icons::MDI_WEATHER_PARTLY_CLOUDY : Icons::MDI_WEATHER_NIGHT_PARTLY_CLOUDY;
+    case 9:  // pouring
+      return Icons::MDI_WEATHER_POURING;
+    case 10:  // rainy
+      return Icons::MDI_WEATHER_RAINY;
+    case 11:  // snowy
+      return Icons::MDI_WEATHER_SNOWY;
+    case 12:  // snowy_rainy
+      return Icons::MDI_WEATHER_SNOWY_RAINY;
+    case 13:  // sunny
+      return sun_up ? Icons::MDI_WEATHER_SUNNY : Icons::MDI_WEATHER_NIGHT;
+    case 14:  // windy
+      return Icons::MDI_WEATHER_WINDY;
+    case 15:  // windy_variant
+      return Icons::MDI_WEATHER_WINDY_VARIANT;
+    default:
+      return " ";
+  }  // switch (index)
+}
+
 void home_weather_resolve() {
   if (nextion_display == nullptr) {
     return;  // Boot has not handed the display over yet
@@ -392,6 +436,11 @@ void home_weather_resolve() {
   ESP_LOGD(TAG, "Update weather pic: %" PRIu16 " (condition %" PRIu8 ", sun up: %s, stale: %s)", pic,
            weather_condition_index, YESNO(sun_info.is_up), YESNO(api_stale));
   nextion_display->set_component_pic(hmi::home::WEATHER.name, static_cast<uint8_t>(pic));
+
+  // The tiles home page has no room for the picture, and shows the condition as an icon
+  if (home_page_id == get_page_id("home_tiles")) {
+    nextion_display->set_component_text("home_tiles.weather", home_tiles_weather_icon(index, sun_info.is_up));
+  }  // if (tiles home page in use)
 }
 
 /**

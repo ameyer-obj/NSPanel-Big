@@ -1,0 +1,85 @@
+// Away page of the tiles home page: how long the home will be empty, and whether the vacuum runs meanwhile.
+// The firmware owns the state and draws it, so the display only reports the touches,
+// as events of the home page, which the firmware does not forward to Home Assistant.
+on away.load:
+  if(api==0)
+  {
+    page home_page_id
+  }
+  // Shown by the firmware while away
+  vis back_bt,0
+  // Back button (shown on all pages)
+  button_back.font=button_back_font
+  button_back.pco=color_pco_navigation
+  dim=brightness
+  sendme
+
+on vac_hot.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_away,vacuum",0
+  printh 00
+  printh FF FF FF
+
+on hour1.down:
+  hour1.bco=15679
+
+on hour1.up:
+  hour1.bco=8484
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_away,hours,1",0
+  printh 00
+  printh FF FF FF
+
+on hour2.down:
+  hour2.bco=15679
+
+on hour2.up:
+  hour2.bco=8484
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_away,hours,4",0
+  printh 00
+  printh FF FF FF
+
+on hour3.down:
+  hour3.bco=15679
+
+on hour3.up:
+  hour3.bco=8484
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_away,hours,8",0
+  printh 00
+  printh FF FF FF
+
+on hour4.down:
+  hour4.bco=15679
+
+on hour4.up:
+  hour4.bco=8484
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_away,hours,12",0
+  printh 00
+  printh FF FF FF
+
+on date_hot.up:
+  page away_date
+
+on back_bt.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_away,back",0
+  printh 00
+  printh FF FF FF
+
+on button_back.down:
+  page back_page_id

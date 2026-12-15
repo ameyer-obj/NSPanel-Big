@@ -1,0 +1,980 @@
+[page]
+name = "away_date"
+type = "page"
+sendkey = 3
+x = 0
+y = 0
+w = 320
+h = 480
+sta = 2
+bco = "#000000"
+pic = "picture-0000"
+
+[[component]]
+name = "icon_state"
+type = "text"
+sendkey = 3
+x = 10
+y = 8
+w = 35
+h = 35
+sta = 0
+font = "font-08"
+bco = "#000000"
+picc = "picture-0000"
+pco = "#ffffff"
+txt = "\ue0ec"
+
+[[component]]
+name = "page_label"
+type = "text"
+sendkey = 3
+x = 46
+y = 8
+w = 204
+h = 30
+sta = 0
+font = "font-02"
+bco = "#000000"
+picc = "picture-0000"
+pco = "#ffffff"
+xcen = 0
+txt = "Return date"
+txt_maxl = 100
+
+[[component]]
+name = "button_back"
+type = "button"
+sendkey = 3
+x = 260
+y = 0
+w = 60
+h = 48
+sta = 0
+style = 0
+font = "font-08"
+picc = "picture-0000"
+bco = "#000000"
+picc2 = "picture-0000"
+bco2 = "#000000"
+pco = "#848284"
+txt = ""
+txt_maxl = 3
+
+[[component]]
+name = "prev"
+type = "text"
+sendkey = 3
+x = 9
+y = 54
+w = 50
+h = 44
+sta = 1
+font = "font-08"
+bco = "#000000"
+pco = "#3da5ff"
+xcen = 1
+ycen = 1
+txt = "\ue140"
+txt_maxl = 3
+
+[[component]]
+name = "month"
+type = "text"
+x = 60
+y = 54
+w = 200
+h = 44
+sta = 1
+font = "font-03"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 30
+
+[[component]]
+name = "next"
+type = "text"
+sendkey = 3
+x = 261
+y = 54
+w = 50
+h = 44
+sta = 1
+font = "font-08"
+bco = "#000000"
+pco = "#3da5ff"
+xcen = 1
+ycen = 1
+txt = "\ue141"
+txt_maxl = 3
+
+[[component]]
+name = "wd1"
+type = "text"
+x = 7
+y = 102
+w = 42
+h = 22
+sta = 1
+font = "font-01"
+bco = "#000000"
+pco = "#cecfce"
+xcen = 1
+ycen = 1
+txt = "S"
+txt_maxl = 3
+
+[[component]]
+name = "wd2"
+type = "text"
+x = 51
+y = 102
+w = 42
+h = 22
+sta = 1
+font = "font-01"
+bco = "#000000"
+pco = "#cecfce"
+xcen = 1
+ycen = 1
+txt = "M"
+txt_maxl = 3
+
+[[component]]
+name = "wd3"
+type = "text"
+x = 95
+y = 102
+w = 42
+h = 22
+sta = 1
+font = "font-01"
+bco = "#000000"
+pco = "#cecfce"
+xcen = 1
+ycen = 1
+txt = "T"
+txt_maxl = 3
+
+[[component]]
+name = "wd4"
+type = "text"
+x = 139
+y = 102
+w = 42
+h = 22
+sta = 1
+font = "font-01"
+bco = "#000000"
+pco = "#cecfce"
+xcen = 1
+ycen = 1
+txt = "W"
+txt_maxl = 3
+
+[[component]]
+name = "wd5"
+type = "text"
+x = 183
+y = 102
+w = 42
+h = 22
+sta = 1
+font = "font-01"
+bco = "#000000"
+pco = "#cecfce"
+xcen = 1
+ycen = 1
+txt = "T"
+txt_maxl = 3
+
+[[component]]
+name = "wd6"
+type = "text"
+x = 227
+y = 102
+w = 42
+h = 22
+sta = 1
+font = "font-01"
+bco = "#000000"
+pco = "#cecfce"
+xcen = 1
+ycen = 1
+txt = "F"
+txt_maxl = 3
+
+[[component]]
+name = "wd7"
+type = "text"
+x = 271
+y = 102
+w = 42
+h = 22
+sta = 1
+font = "font-01"
+bco = "#000000"
+pco = "#cecfce"
+xcen = 1
+ycen = 1
+txt = "S"
+txt_maxl = 3
+
+[[component]]
+name = "d01"
+type = "text"
+x = 7
+y = 127
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d02"
+type = "text"
+x = 51
+y = 127
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d03"
+type = "text"
+x = 95
+y = 127
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d04"
+type = "text"
+x = 139
+y = 127
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d05"
+type = "text"
+x = 183
+y = 127
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d06"
+type = "text"
+x = 227
+y = 127
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d07"
+type = "text"
+x = 271
+y = 127
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d08"
+type = "text"
+x = 7
+y = 171
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d09"
+type = "text"
+x = 51
+y = 171
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d10"
+type = "text"
+x = 95
+y = 171
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d11"
+type = "text"
+x = 139
+y = 171
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d12"
+type = "text"
+x = 183
+y = 171
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d13"
+type = "text"
+x = 227
+y = 171
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d14"
+type = "text"
+x = 271
+y = 171
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d15"
+type = "text"
+x = 7
+y = 215
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d16"
+type = "text"
+x = 51
+y = 215
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d17"
+type = "text"
+x = 95
+y = 215
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d18"
+type = "text"
+x = 139
+y = 215
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d19"
+type = "text"
+x = 183
+y = 215
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d20"
+type = "text"
+x = 227
+y = 215
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d21"
+type = "text"
+x = 271
+y = 215
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d22"
+type = "text"
+x = 7
+y = 259
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d23"
+type = "text"
+x = 51
+y = 259
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d24"
+type = "text"
+x = 95
+y = 259
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d25"
+type = "text"
+x = 139
+y = 259
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d26"
+type = "text"
+x = 183
+y = 259
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d27"
+type = "text"
+x = 227
+y = 259
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d28"
+type = "text"
+x = 271
+y = 259
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d29"
+type = "text"
+x = 7
+y = 303
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d30"
+type = "text"
+x = 51
+y = 303
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d31"
+type = "text"
+x = 95
+y = 303
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d32"
+type = "text"
+x = 139
+y = 303
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d33"
+type = "text"
+x = 183
+y = 303
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d34"
+type = "text"
+x = 227
+y = 303
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d35"
+type = "text"
+x = 271
+y = 303
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d36"
+type = "text"
+x = 7
+y = 347
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d37"
+type = "text"
+x = 51
+y = 347
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d38"
+type = "text"
+x = 95
+y = 347
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d39"
+type = "text"
+x = 139
+y = 347
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d40"
+type = "text"
+x = 183
+y = 347
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d41"
+type = "text"
+x = 227
+y = 347
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "d42"
+type = "text"
+x = 271
+y = 347
+w = 42
+h = 42
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 2
+
+[[component]]
+name = "grid"
+type = "hotspot"
+sendkey = 3
+x = 6
+y = 126
+w = 308
+h = 264
+
+[[component]]
+name = "sel_bg"
+type = "text"
+x = 9
+y = 400
+w = 302
+h = 72
+sta = 1
+bco = "#212421"
+txt = ""
+txt_maxl = 0
+
+[[component]]
+name = "sel_lbl"
+type = "text"
+x = 20
+y = 404
+w = 164
+h = 24
+sta = 1
+font = "font-01"
+bco = "#212421"
+pco = "#cecfce"
+xcen = 0
+ycen = 1
+txt = "Away until"
+txt_maxl = 20
+
+[[component]]
+name = "sel_date"
+type = "text"
+x = 20
+y = 430
+w = 164
+h = 36
+sta = 1
+font = "font-02"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 30
+
+[[component]]
+name = "set_bt"
+type = "text"
+sendkey = 3
+x = 190
+y = 412
+w = 112
+h = 48
+sta = 1
+font = "font-02"
+bco = "#3da5ff"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = "Set away"
+txt_maxl = 12
+
+[[component]]
+name = "va1"
+type = "variable"
+sta = 1
+txt = ""
+txt_maxl = 20
+
+[[component]]
+name = "lastclick"
+type = "variable"
+sta = 1
+txt = ""
+txt_maxl = 60

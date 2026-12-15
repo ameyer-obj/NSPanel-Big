@@ -1,0 +1,359 @@
+[page]
+name = "lights"
+type = "page"
+sendkey = 3
+x = 0
+y = 0
+w = 320
+h = 480
+sta = 2
+bco = "#000000"
+pic = "picture-0000"
+
+[[component]]
+name = "icon_state"
+type = "text"
+sendkey = 3
+x = 10
+y = 8
+w = 35
+h = 35
+sta = 0
+font = "font-08"
+bco = "#000000"
+picc = "picture-0000"
+pco = "#ffffff"
+txt = "\uf252"
+
+[[component]]
+name = "page_label"
+type = "text"
+sendkey = 3
+x = 46
+y = 8
+w = 204
+h = 30
+sta = 0
+font = "font-02"
+bco = "#000000"
+picc = "picture-0000"
+pco = "#ffffff"
+xcen = 0
+txt = "Lights"
+txt_maxl = 100
+
+[[component]]
+name = "button_back"
+type = "button"
+sendkey = 3
+x = 260
+y = 0
+w = 60
+h = 48
+sta = 0
+style = 0
+font = "font-08"
+picc = "picture-0000"
+bco = "#000000"
+picc2 = "picture-0000"
+bco2 = "#000000"
+pco = "#848284"
+txt = ""
+txt_maxl = 3
+
+[[component]]
+name = "grp_bg"
+type = "text"
+x = 9
+y = 56
+w = 302
+h = 100
+sta = 1
+bco = "#212421"
+txt = ""
+txt_maxl = 0
+
+[[component]]
+name = "grp_name"
+type = "text"
+x = 20
+y = 62
+w = 150
+h = 30
+sta = 1
+font = "font-02"
+bco = "#212421"
+pco = "#ffffff"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 40
+
+[[component]]
+name = "grp_value"
+type = "text"
+x = 172
+y = 62
+w = 64
+h = 30
+sta = 1
+font = "font-02"
+bco = "#212421"
+pco = "#cecfce"
+xcen = 2
+ycen = 1
+txt = ""
+txt_maxl = 8
+
+[[component]]
+name = "slider"
+type = "slider"
+sendkey = 3
+x = 20
+y = 100
+w = 216
+h = 40
+mode = 0
+sta = 1
+psta = 0
+wid = 12
+hig = 40
+bco = "#3a3d3a"
+bco1 = "#ffd54a"
+pco = "#ffffff"
+val = 0
+maxval = 100
+minval = 0
+
+[[component]]
+name = "power"
+type = "text"
+sendkey = 3
+x = 244
+y = 86
+w = 64
+h = 60
+sta = 1
+font = "font-10"
+bco = "#212421"
+pco = "#cecfce"
+xcen = 1
+ycen = 1
+txt = "\ue424"
+txt_maxl = 3
+
+[[component]]
+name = "col_name"
+type = "text"
+x = 20
+y = 166
+w = 240
+h = 30
+sta = 1
+font = "font-02"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 0
+ycen = 1
+txt = ""
+txt_maxl = 40
+
+[[component]]
+name = "col_now"
+type = "text"
+x = 272
+y = 168
+w = 28
+h = 28
+sta = 1
+font = "font-01"
+bco = "#000000"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "sw1"
+type = "text"
+sendkey = 3
+x = 9
+y = 204
+w = 68
+h = 78
+sta = 1
+font = "font-01"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "sw2"
+type = "text"
+sendkey = 3
+x = 87
+y = 204
+w = 68
+h = 78
+sta = 1
+font = "font-01"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "sw3"
+type = "text"
+sendkey = 3
+x = 165
+y = 204
+w = 68
+h = 78
+sta = 1
+font = "font-01"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "sw4"
+type = "text"
+sendkey = 3
+x = 243
+y = 204
+w = 68
+h = 78
+sta = 1
+font = "font-01"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "sw5"
+type = "text"
+sendkey = 3
+x = 9
+y = 292
+w = 68
+h = 78
+sta = 1
+font = "font-01"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "sw6"
+type = "text"
+sendkey = 3
+x = 87
+y = 292
+w = 68
+h = 78
+sta = 1
+font = "font-01"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "sw7"
+type = "text"
+sendkey = 3
+x = 165
+y = 292
+w = 68
+h = 78
+sta = 1
+font = "font-01"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "sw8"
+type = "text"
+sendkey = 3
+x = 243
+y = 292
+w = 68
+h = 78
+sta = 1
+font = "font-01"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "white"
+type = "text"
+sendkey = 3
+x = 9
+y = 392
+w = 146
+h = 56
+sta = 1
+font = "font-02"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = "White"
+txt_maxl = 10
+
+[[component]]
+name = "offwhite"
+type = "text"
+sendkey = 3
+x = 165
+y = 392
+w = 146
+h = 56
+sta = 1
+font = "font-02"
+bco = "#3a3d3a"
+pco = "#ffffff"
+xcen = 1
+ycen = 1
+txt = "Off white"
+txt_maxl = 10
+
+[[component]]
+name = "va1"
+type = "variable"
+sta = 1
+txt = ""
+txt_maxl = 20
+
+[[component]]
+name = "lightsetting"
+type = "variable"
+sta = 1
+txt = ""
+txt_maxl = 60

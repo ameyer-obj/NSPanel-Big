@@ -3,23 +3,58 @@
 A big-button home page for the US Sonoff NSPanel (portrait), built on [NSPanel Easy](https://github.com/edwardtfn/NSPanel-Easy).
 
 Everything NSPanel Easy does is still here: [ESPHome](https://esphome.io/) firmware, a [Home Assistant](https://www.home-assistant.io/) Blueprint
-where you pick the entities, icons, names and actions, and all of its other pages. This repository adds one home page with a different look.
+where you pick the entities, icons, names and actions, and all of its other pages. This repository adds a home page with a different look,
+and three pages opened from it.
 
-![Mockup of the tiles home page](.github/assets/home_tiles_mockup.png)
+![Mockup of the lights page, the away page, its calendar and the home page](.github/assets/tiles_pages_mockup.png)
 
-*Mockup of the page. On the panel, the tiles show the icons and colors of your own entities.*
+*Mockup of the pages. On the panel, the tiles show the icons and colors of your own entities.*
 
-## The page
+## The home page
 
 - **Four big tiles**, one for each of the first four custom buttons of the home page. Touch a tile to toggle its entity,
   and press and hold it to open the entity's page.
 - **A temperature bar** for the main climate entity. `-` and `+` change the target temperature,
   and the middle opens the climate page. Below the target, it shows the current temperature.
 - **The two physical buttons**, each with its label and a bar that tells whether it is on or off.
-- **At the top**, a small clock, the Wi-Fi icon and the status chips: small icons shown only while something is active,
-  such as a relay, the climate or the entities you choose.
+- **At the top**, the clock and the date, the weather with the outdoor temperature, and the Wi-Fi icon.
 
 Labels, icons, colors and what each button does are all set in the Blueprint, in Home Assistant.
+
+## The lights page
+
+One page for a group of lights of which only some can show colors:
+
+- **A brightness slider and a power button** for one light entity, usually a group.
+- **Eight color buttons, "White" and "Off white"** for another light entity: the light, or group of lights, able to show colors.
+  "White" is a neutral white (4500 K) and "Off white" a warm one (2700 K); change them with the substitutions
+  `tiles_lights_white_kelvin` and `tiles_lights_off_white_kelvin`.
+
+In the Blueprint, under *Tiles home page - Lights and away pages*, select the two light entities and the eight colors.
+Then select the lights of the slider on one of the four home buttons: touching its tile turns them on and off,
+and pressing and holding it opens the lights page.
+
+## The away page
+
+Tells Home Assistant that nobody is home, and until when, so your automations can react:
+
+- **1 h, 4 h, 8 h and 12 h** set away for that long, and **Pick a return date** opens a calendar for longer.
+- **Run vacuum** starts the vacuum when away is set. It is on every time the page opens, and can be turned off first.
+- **I'm back** ends away. The page also follows Home Assistant, when an automation ends away (or starts it).
+
+It uses two helpers, created in Home Assistant under *Settings > Devices & services > Helpers*:
+
+| Helper | Type | What the panel does |
+| --- | --- | --- |
+| Away | Toggle | Turned on when away is set, and off by "I'm back". |
+| Away until | Date and/or time, with **date and time** | Set to the return time, just before the toggle turns on. A date picked on the calendar is set at 00:00. |
+
+In the Blueprint, under *Tiles home page - Lights and away pages*, select the two helpers and, optionally, the vacuum.
+Then select the Away toggle on one of the four home buttons: touching its tile opens the away page,
+and its icon shows whether away is on.
+
+In your automations, use the toggle as trigger or condition, and the date and time helper as a time trigger,
+for example to turn the toggle off when the return time comes.
 
 ## Installing
 
@@ -37,13 +72,16 @@ Install the panel as described in the [NSPanel Easy documentation](docs/README.m
 
 2. **Display:** the page is in the `hmi/nspanel_portrait.tft` file of this repository, which the `nextion_update_base_url` substitution
    above points to. After installing the firmware, press **Update TFT display** on the panel's device page in Home Assistant.
-3. **Blueprint:** import `nspanel_easy_blueprint.yaml` from this repository, as it sends the temperatures of the climate entity to the panel.
+3. **Blueprint:** import `nspanel_easy_blueprint.yaml` from this repository, as it has the settings of these pages
+   and sends their entities to the panel.
 
 ## Limitations
 
-- US portrait only. The landscape display file does not have the page.
+- US portrait only. The landscape display file does not have these pages.
 - A climate entity without a single target temperature (a low and a high target, or none while it is off) shows `--` in the bar.
   Change it on the climate page.
+- The titles and buttons of the lights and away pages are in English.
+- The lights and away pages need Home Assistant: they cannot be opened while it is not connected.
 
 ## Credits
 

@@ -44,6 +44,9 @@ pages = [
     "weather05",
     "home_simple",
     "home_tiles",
+    "lights",
+    "away",
+    "away_date",
 ]
 pictures = [
     "picture-0000",

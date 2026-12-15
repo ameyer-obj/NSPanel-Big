@@ -29,6 +29,9 @@
 #ifdef NSPANEL_EASY_PAGE_HOME
 #include "page_home.h"
 #endif  // NSPANEL_EASY_PAGE_HOME
+#ifdef NSPANEL_EASY_PAGE_TILES
+#include "page_tiles.h"
+#endif  // NSPANEL_EASY_PAGE_TILES
 #ifdef NSPANEL_EASY_HW_DISPLAY
 #include "hw_display.h"
 #endif  // NSPANEL_EASY_HW_DISPLAY
@@ -576,6 +579,9 @@ SubRenderFn sub_resolve_renderer(const char *page) {
 #ifdef NSPANEL_EASY_PAGE_HOME
       {"home", &home_sub_render},
 #endif  // NSPANEL_EASY_PAGE_HOME
+#ifdef NSPANEL_EASY_PAGE_TILES
+      {"tiles", &tiles_sub_render},
+#endif  // NSPANEL_EASY_PAGE_TILES
 #ifdef NSPANEL_EASY_HW_DISPLAY
       {"wakeup", &wakeup_sensor_render},
 #endif  // NSPANEL_EASY_HW_DISPLAY

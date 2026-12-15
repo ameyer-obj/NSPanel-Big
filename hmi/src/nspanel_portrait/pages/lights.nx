@@ -1,0 +1,119 @@
+// Lights page of the tiles home page: the brightness of a group of lights and the colour of one light.
+// The firmware owns the entities and the colours, so the display only reports the touches,
+// as events of the home page, which the firmware does not forward to Home Assistant.
+on lights.load:
+  if(api==0)
+  {
+    page home_page_id
+  }
+  // Back button (shown on all pages)
+  button_back.font=button_back_font
+  button_back.pco=color_pco_navigation
+  dim=brightness
+  sendme
+
+on slider.slide:
+  covx slider.val,va1.txt,0,0
+  grp_value.txt=va1.txt+"%"
+
+on slider.up:
+  covx slider.val,va1.txt,0,0
+  grp_value.txt=va1.txt+"%"
+  lightsetting.txt="home,tiles_lights,brightness,"+va1.txt
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints lightsetting.txt,0
+  printh 00
+  printh FF FF FF
+
+on power.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,power",0
+  printh 00
+  printh FF FF FF
+
+on sw1.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,color,1",0
+  printh 00
+  printh FF FF FF
+
+on sw2.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,color,2",0
+  printh 00
+  printh FF FF FF
+
+on sw3.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,color,3",0
+  printh 00
+  printh FF FF FF
+
+on sw4.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,color,4",0
+  printh 00
+  printh FF FF FF
+
+on sw5.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,color,5",0
+  printh 00
+  printh FF FF FF
+
+on sw6.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,color,6",0
+  printh 00
+  printh FF FF FF
+
+on sw7.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,color,7",0
+  printh 00
+  printh FF FF FF
+
+on sw8.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,color,8",0
+  printh 00
+  printh FF FF FF
+
+on white.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,white",0
+  printh 00
+  printh FF FF FF
+
+on offwhite.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_lights,offwhite",0
+  printh 00
+  printh FF FF FF
+
+on button_back.down:
+  page back_page_id
