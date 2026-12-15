@@ -886,8 +886,10 @@ blueprint:
 
             Light (or group of lights) controlled by the brightness slider and the power button of the lights page.
 
-            Select the same entity on a Home page custom button (1 to 4):
-            its tile turns the lights on and off when tapped, and opens the lights page when held.
+            Wherever this entity's page would be opened, the lights page is opened instead:
+            select it on a hardware button (with the hold assignment "Default") to open the page by holding the button,
+            or by touching the button's label on the tiles home page;
+            or select it on a Home page custom button (1 to 4), whose tile then opens the page when held.
 
             *Only one entity may be selected.*
           default: *selector_entity_single_default_empty
@@ -945,6 +947,22 @@ blueprint:
           description: Colour set by button 8 of the lights page.
           default: [255, 0, 150]
           selector: *color_selector
+        tiles_white:
+          name: Lights page - "White" button
+          description: Colour temperature set by the "White" button of the lights page.
+          default: 4500
+          selector: &selector_tiles_kelvin
+            number:
+              min: 2000
+              max: 6500
+              step: 100
+              unit_of_measurement: K
+              mode: slider
+        tiles_off_white:
+          name: Lights page - "Off white" button
+          description: Colour temperature set by the "Off white" button of the lights page.
+          default: 2700
+          selector: *selector_tiles_kelvin
         tiles_away:
           name: Away page - Away toggle
           description: >
@@ -7992,6 +8010,8 @@ actions:
         away: !input tiles_away
         until: !input tiles_away_until
         vacuum: !input tiles_away_vacuum
+        white: !input tiles_white
+        off_white: !input tiles_off_white
         colors:
           - !input tiles_color1
           - !input tiles_color2
@@ -9150,17 +9170,27 @@ actions:
                                     {{ ns.decimal_value }}
                                 continue_on_error: true
                               - *delay_boot
-                          # Colours of the colour buttons of the lights page of the tiles home page, as 0xRRGGBB
-                          - alias: Lights page - Colour buttons
+                          # Settings of the lights page of the tiles home page: the colours of its colour buttons (as 0xRRGGBB),
+                          # and the colour temperatures of "White" and "Off white"
+                          - alias: Lights page - Settings
                             repeat:
-                              for_each: '{{ tiles_pages.colors }}'
+                              for_each: >-
+                                {%- set ns = namespace(items=[]) -%}
+                                {%- for color in tiles_pages.colors -%}
+                                  {%- if color is list and color | count == 3 -%}
+                                    {%- set ns.items = ns.items + [{"id": "tiles_color" ~ loop.index,
+                                          "val": color[0] | int(0) * 65536 + color[1] | int(0) * 256 + color[2] | int(0)}] -%}
+                                  {%- endif -%}
+                                {%- endfor -%}
+                                {{ ns.items + [
+                                     {"id": "tiles_white", "val": tiles_pages.white | int(4500)},
+                                     {"id": "tiles_off_white", "val": tiles_pages.off_white | int(2700)}] }}
                               sequence:
-                                - condition: '{{ repeat.item is list and repeat.item | count == 3 }}'
                                 - action: 'esphome.{{ action_prefix }}_component_val'
                                   data:
                                     page: mem
-                                    id: 'tiles_color{{ repeat.index }}'
-                                    val: '{{ repeat.item[0] | int(0) * 65536 + repeat.item[1] | int(0) * 256 + repeat.item[2] | int(0) }}'
+                                    id: '{{ repeat.item.id }}'
+                                    val: '{{ repeat.item.val }}'
                                   continue_on_error: true
                                 - *delay_default
                           - *delay_boot

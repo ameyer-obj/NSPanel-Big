@@ -265,9 +265,9 @@ script:
                                  const std::string &component) -> bool {
             if (page != "home") return false;
 
-            // Tiles home page: a tile can open the lights or the away page instead
+            // Tiles home page: a tile can open the away page instead
             #ifdef NSPANEL_EASY_PAGE_TILES
-            const uint8_t tiles_page = tiles_click_target(component, event == "long_click");
+            const uint8_t tiles_page = tiles_click_target(component);
             if (tiles_page != UINT8_MAX) {
               goto_page->execute(tiles_page);
               return true;

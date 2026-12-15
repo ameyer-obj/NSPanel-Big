@@ -151,6 +151,23 @@ on hot_temp.up:
     printh FF FF FF
   }
 
+// Labels of the hardware buttons, drawn by the firmware: a touch on one does what holding its button does
+on lbl_left.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_label,left",0
+  printh 00
+  printh FF FF FF
+
+on lbl_right.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "home,tiles_label,right",0
+  printh 00
+  printh FF FF FF
+
 on click_timer.timer:
   short_click_tm.en=0
   click_timer.en=0

@@ -96,16 +96,42 @@ void tiles_color_set(uint8_t idx, uint32_t rgb);
 bool tiles_color_get(uint8_t idx, uint8_t &red, uint8_t &green, uint8_t &blue);
 
 /**
+ * @brief Sets the colour temperature of the "White" or "Off white" button of the lights page.
+ *
+ * @param off_white true for "Off white", false for "White".
+ * @param kelvin Colour temperature, in Kelvin.
+ */
+void tiles_white_set(bool off_white, uint16_t kelvin);
+
+/**
+ * @brief Gets the colour temperature of the "White" or "Off white" button of the lights page.
+ *
+ * @param off_white true for "Off white", false for "White".
+ * @return Colour temperature, in Kelvin.
+ */
+uint16_t tiles_white_get(bool off_white);
+
+/**
+ * @brief Tells which page shows the details of an entity, when it is not the entity's regular page.
+ *
+ * With the tiles home page in use, the lights of the lights page (and the light of its colour
+ * buttons) are shown on the lights page, wherever their details are opened from: a tile or a
+ * hardware button being held, or a button page.
+ *
+ * @param entity Entity whose details are to be shown.
+ * @return Page to open, or UINT8_MAX for the entity's regular page.
+ */
+uint8_t tiles_details_target(const std::string &entity);
+
+/**
  * @brief Tells which page a click on a tile of the tiles home page opens.
  *
- * A tile showing the away toggle opens the away page. A tile showing the lights of the
- * lights page (or the light of its colour buttons) opens the lights page when held.
+ * A tile showing the away toggle opens the away page, touched or held.
  *
  * @param component Home custom button of the tile, e.g. "button01".
- * @param long_click Whether the tile was held.
  * @return Page to open, or UINT8_MAX when the click is not for these pages.
  */
-uint8_t tiles_click_target(const std::string &component, bool long_click);
+uint8_t tiles_click_target(const std::string &component);
 
 /**
  * @brief Draws the lights, away or calendar page that was just opened.

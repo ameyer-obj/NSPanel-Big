@@ -27,12 +27,18 @@ One page for a group of lights of which only some can show colors:
 
 - **A brightness slider and a power button** for one light entity, usually a group.
 - **Eight color buttons, "White" and "Off white"** for another light entity: the light, or group of lights, able to show colors.
-  "White" is a neutral white (4500 K) and "Off white" a warm one (2700 K); change them with the substitutions
-  `tiles_lights_white_kelvin` and `tiles_lights_off_white_kelvin`.
+  "White" is a neutral white (4500 K) and "Off white" a warm one (2700 K), unless you change them.
 
-In the Blueprint, under *Tiles home page - Lights and away pages*, select the two light entities and the eight colors.
-Then select the lights of the slider on one of the four home buttons: touching its tile turns them on and off,
-and pressing and holding it opens the lights page.
+In the Blueprint, under *Tiles home page - Lights and away pages*, select the two light entities, the eight colors
+and the two whites. The page can be opened in two ways:
+
+- **From a physical button:** in the Blueprint's hardware buttons settings, select the lights of the slider as the entity
+  of the left or right button, and keep its hold assignment on "Default". Holding the button, or touching its label
+  at the bottom of the home page, opens the lights page.
+- **From a tile:** select the lights of the slider on one of the four home buttons. Touching its tile turns them on and off,
+  and pressing and holding it opens the lights page.
+
+Touching a button's label always does what holding that button does, so it also works with a custom hold action.
 
 ## The away page
 

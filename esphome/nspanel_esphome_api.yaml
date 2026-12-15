@@ -171,6 +171,14 @@ api:
             ESP_LOGV("${TAG_API}", "Action: entity_details_show");
             ESP_LOGV("${TAG_API}", "  entity:    '%s'", entity.c_str());
             ESP_LOGV("${TAG_API}", "  back_page: '%s'", back_page.c_str());
+            // Tiles home page: the lights of its lights page are shown there, not on the light page
+            #ifdef NSPANEL_EASY_PAGE_TILES
+            const uint8_t tiles_page = tiles_details_target(entity);
+            if (tiles_page != UINT8_MAX) {
+              goto_page->execute(tiles_page);
+              return;
+            }  // if (entity of the lights page)
+            #endif  // NSPANEL_EASY_PAGE_TILES
             HomeAssistantEntity entity_id = extractHomeAssistantEntity(entity);
             if      (entity_id.domain == "alarm_control_panel") entity_id.domain = "alarm";
             else if (entity_id.domain == "input_boolean")       entity_id.domain = "switch";

@@ -49,6 +49,9 @@ static uint16_t tiles_color_now = 0;                ///< The colour it reports
 static uint32_t tiles_colors[TILES_COLOR_COUNT] = {0xFF0000, 0xFF7800, 0xFFDC00, 0x00FF00,
                                                    0x00FFFF, 0x0000FF, 0xA000FF, 0xFF0096};
 
+static uint16_t tiles_white_kelvin = 4500;      ///< Colour temperature of the "White" button
+static uint16_t tiles_off_white_kelvin = 2700;  ///< Colour temperature of the "Off white" button
+
 static char tiles_away_id[SUB_ENTITY_LEN] = {};      ///< Away toggle
 static bool tiles_away_on = false;                   ///< Whether away is on
 static char tiles_until_id[SUB_ENTITY_LEN] = {};     ///< Date and time of the return
@@ -456,7 +459,24 @@ bool tiles_color_get(uint8_t idx, uint8_t &red, uint8_t &green, uint8_t &blue) {
   return true;
 }
 
-uint8_t tiles_click_target(const std::string &component, bool long_click) {
+void tiles_white_set(bool off_white, uint16_t kelvin) {
+  if (off_white) {
+    tiles_off_white_kelvin = kelvin;
+  } else {
+    tiles_white_kelvin = kelvin;
+  }  // if (off_white)
+}
+
+uint16_t tiles_white_get(bool off_white) { return off_white ? tiles_off_white_kelvin : tiles_white_kelvin; }
+
+uint8_t tiles_details_target(const std::string &entity) {
+  if (home_page_id != get_page_id("home_tiles") || entity.empty()) {
+    return UINT8_MAX;
+  }
+  return (entity == tiles_lights_id || entity == tiles_color_id) ? get_page_id("lights") : UINT8_MAX;
+}
+
+uint8_t tiles_click_target(const std::string &component) {
   if (current_page_id != get_page_id("home_tiles") || parse_home_button_index(component.c_str()) == UINT8_MAX) {
     return UINT8_MAX;
   }
@@ -474,9 +494,6 @@ uint8_t tiles_click_target(const std::string &component, bool long_click) {
   }
   if (strcmp(entity, tiles_away_id) == 0) {
     return get_page_id("away");
-  }
-  if (long_click && (strcmp(entity, tiles_lights_id) == 0 || strcmp(entity, tiles_color_id) == 0)) {
-    return get_page_id("lights");
   }
   return UINT8_MAX;
 }

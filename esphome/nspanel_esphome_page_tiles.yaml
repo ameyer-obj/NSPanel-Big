@@ -10,13 +10,6 @@
 #####################################################################################################
 ---
 substitutions:
-  ##############################
-  ## Change only in your      ##
-  ## local yaml substitutions ##
-  tiles_lights_white_kelvin: '4500'      # Colour temperature (K) set by the "White" button of the lights page
-  tiles_lights_off_white_kelvin: '2700'  # Colour temperature (K) set by the "Off white" button of the lights page
-  ##############################
-
   TAG_PAGE_TILES: nspanel.page.tiles
 
 esphome:
@@ -27,8 +20,19 @@ script:
   - id: !extend action_component_val
     then:
       - lambda: |-
-          // Colours of the colour buttons of the lights page: tiles_color1 to tiles_color8, as 0xRRGGBB
-          if (page != "mem" or component.size() != 12 or component.compare(0, 11, "tiles_color") != 0) return;
+          // Settings of the lights page, sent by the Blueprint
+          if (page != "mem" or component.compare(0, 6, "tiles_") != 0) return;
+          if (component == "tiles_white" or component == "tiles_off_white") {
+            // Colour temperature (K) of the "White" and "Off white" buttons
+            if (val < 1000 or val > 12000) {
+              ESP_LOGW("${TAG_PAGE_TILES}", "%s=%" PRId32 " ignored", component.c_str(), val);
+              return;
+            }  // if (not a colour temperature)
+            tiles_white_set(component == "tiles_off_white", static_cast<uint16_t>(val));
+            return;
+          }  // if (white or off white)
+          // Colours of the colour buttons: tiles_color1 to tiles_color8, as 0xRRGGBB
+          if (component.size() != 12 or component.compare(0, 11, "tiles_color") != 0) return;
           const char number = component[11];
           if (number < '1' or number > '0' + TILES_COLOR_COUNT or val < 0 or val > 0xFFFFFF) {
             ESP_LOGW("${TAG_PAGE_TILES}", "%s=%" PRId32 " ignored", component.c_str(), val);
@@ -95,6 +99,7 @@ script:
           //   home,tiles_lights,color,<1-8>        | home,tiles_lights,white | home,tiles_lights,offwhite
           //   home,tiles_away,hours,<hours>        | home,tiles_away,vacuum | home,tiles_away,back
           //   home,tiles_cal,prev | home,tiles_cal,next | home,tiles_cal,day,<cell 0-41> | home,tiles_cal,set
+          //   home,tiles_label,left | home,tiles_label,right (label of a hardware button, on the tiles home page)
           if (params_count < 3 or params[0] != "home") return;
           const std::string &group = params[1];
           const std::string &command = params[2];
@@ -141,7 +146,7 @@ script:
               fire_ha_event("action_call", {
                 {"action", "light.turn_on"},
                 {"key", "color_temp_kelvin"},
-                {"value", command == "white" ? "${tiles_lights_white_kelvin}" : "${tiles_lights_off_white_kelvin}"},
+                {"value", to_string(tiles_white_get(command == "offwhite")).c_str()},
                 {"entity", color.c_str()}
               });
             } else {
@@ -190,6 +195,9 @@ script:
             } else {
               ESP_LOGW("${TAG_PAGE_TILES}", "Calendar: '%s' ignored", command.c_str());
             }  // if (command)
+          } else if (group == "tiles_label" and (command == "left" or command == "right")) {
+            // Touching the label of a hardware button does what holding the button does
+            ha_button->execute(page_names[current_page_id], command == "left" ? "hw_bt_left" : "hw_bt_right", "long_click");
           }  // if (group)
 
   - id: !extend page_change
