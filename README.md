@@ -64,7 +64,8 @@ for example to turn the toggle off when the return time comes.
 
 ## Installing
 
-Install the panel as described in the [NSPanel Easy documentation](docs/README.md), with these differences:
+The step-by-step instructions are in [INSTALL.md](INSTALL.md). In short, install the panel as described in the
+[NSPanel Easy documentation](docs/README.md), with these differences:
 
 1. **Firmware:** point the packages of your ESPHome configuration to this repository, and add these substitutions:
 
